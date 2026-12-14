@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overprint — a two-ink print studio</title>
+  <meta name="description" content="Turn any image into a riso-style two-ink print. Halftone or dither, misregistration, paper grain, and a 2400 px PNG export. All local.">
+  <meta name="theme-color" content="#0e0d10">
+  <meta property="og:title" content="Overprint — a two-ink print studio">
+  <meta property="og:description" content="A small print studio for halftone and dither two-ink images. Drop in a photo, tune the inks, export a PNG.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kasyou.github.io/overprint/">
+  <meta property="og:image" content="https://kasyou.github.io/overprint/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><span class="dot-a"></span><span class="dot-b"></span></div>
+        <div class="brand-copy">
+          <h1>Overprint</h1>
+          <p class="tagline">A two-ink print studio</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="header-note">2400 px export</span>
+        <button class="btn btn-primary" id="exportBtn" type="button">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 14.5v1.2c0 .4.3.8.8.8h11.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Export PNG
+        </button>
+      </div>
+    </header>
+
+    <main class="studio">
+      <section class="stage-wrap" aria-label="Print preview">
+        <div class="stage" id="stage">
+          <div class="stage-top">
+            <span class="stage-label">Print 01</span>
+            <button class="chip-btn" id="compareBtn" type="button" aria-pressed="false">Original</button>
+          </div>
+          <div class="print-holder">
+            <div class="print-frame" id="printFrame">
+              <canvas id="printCanvas" width="1200" height="900" aria-label="Two-ink print preview"></canvas>
+              <canvas id="sourceCanvas" width="1200" height="900" aria-label="Original image" hidden></canvas>
+            </div>
+          </div>
+          <div class="stage-caption">
+            <span id="captionSource">Meridian · 1200 × 900</span>
+            <span id="captionPrint">Halftone · 6 px cell · 2 px off-reg</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Source</span>
+            <span class="section-note" id="sourceDims">1200 × 900</span>
+          </div>
+          <div class="source-row">
+            <canvas id="thumb" width="152" height="114" aria-hidden="true"></canvas>
+            <div class="source-meta">
+              <span class="source-name" id="sourceName">Meridian</span>
+              <span class="source-type" id="sourceType">Built-in sample</span>
+            </div>
+          </div>
+          <div class="source-actions">
+            <button class="btn" id="uploadBtn" type="button">Upload image</button>
+            <button class="btn" id="sampleBtn" type="button">Use sample</button>
+          </div>
+          <p class="source-note">or drop / paste an image</p>
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Inks</span>
+            <span class="section-note">multiply</span>
+          </div>
+          <div class="ink-row">
+            <span class="ink-label">Ink A</span>
+            <input type="color" id="inkA" value="#2b5cff" aria-label="Ink A color">
+            <span class="hex" id="inkAHex">#2B5CFF</span>
+          </div>
+          <div class="ink-row">
+            <span class="ink-label">Ink B</span>
+            <input type="color" id="inkB" value="#ff4f7b" aria-label="Ink B color">
+            <span class="hex" id="inkBHex">#FF4F7B</span>
+          </div>
+          <div class="ink-row">
+            <span class="ink-label">Paper</span>
+            <input type="color" id="paper" value="#f4efe4" aria-label="Paper color">
+            <span class="hex" id="paperHex">#F4EFE4</span>
+          </div>
+          <div class="presets" id="presets"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Screen</span>
+            <span class="section-note">two passes</span>
+          </div>
+          <div class="segmented" id="modeGroup" role="group" aria-label="Screen type">
+            <button type="button" data-mode="halftone" aria-pressed="true">Halftone</button>
+            <button type="button" data-mode="dither" aria-pressed="false">Dither</button>
+          </div>
+          <label class="control"><span>Cell</span><input id="cell" type="range" min="3" max="14" value="6"><output id="cellVal">6</output></label>
+          <label class="control"><span>Off-reg</span><input id="misreg" type="range" min="0" max="10" value="2"><output id="misregVal">2</output></label>
+          <label class="control"><span>Grain</span><input id="grain" type="range" min="0" max="100" value="30"><output id="grainVal">30</output></label>
+          <label class="control"><span>Contrast</span><input id="contrast" type="range" min="60" max="140" value="100"><output id="contrastVal">100</output></label>
+        </section>
+
+        <div class="panel-foot">
+          <span>Processed locally</span>
+          <span class="mono">PNG · 2 inks</span>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Every dot is computed in your browser · no uploads, no accounts</span>
+      <a href="https://github.com/Kasyou/overprint" aria-label="Overprint on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8a7.2 7.2 0 0 0-2.3 14c.4.1.5-.1.5-.3v-1.2c-2 .4-2.4-.9-2.4-.9-.3-.8-.8-1-.8-1-.7-.4 0-.4 0-.4.8 0 1.2.8 1.2.8.7 1.1 1.8.8 2.2.6.1-.5.3-.8.5-1-1.6-.2-3.3-.8-3.3-3.6 0-.8.3-1.4.8-2 0-.1-.4-1 .1-2 0 0 .6-.2 2 .8a7 7 0 0 1 3.7 0c1.4-1 2-.8 2-.8.5 1 .1 1.9.1 2 .5.6.8 1.2.8 2 0 2.8-1.7 3.4-3.3 3.6.3.2.5.7.5 1.4v2c0 .2.1.4.5.3A7.2 7.2 0 0 0 8 .8z"/></svg>
+      </a>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript>Overprint computes every dot in your browser. Please enable JavaScript.</noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
